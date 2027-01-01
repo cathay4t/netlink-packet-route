@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-use netlink_packet_core::{Nla, NlaBuffer, Parseable};
+use netlink_packet_core::{EncodeErrorKind, Nla, NlaBuffer, Parseable};
 
 use crate::rule::RuleAttribute;
 
@@ -9,7 +9,7 @@ fn test_rule_dscp_and_port_masks() {
         0x05, 0x00, 0x19, 0x00, 46, 0x00, 0x00, 0x00, // FRA_DSCP
     ];
     let dscp_mask = vec![
-        0x05, 0x00, 0x1e, 0x00, 0xfc, 0x00, 0x00, 0x00, // FRA_DSCP_MASK
+        0x05, 0x00, 0x1e, 0x00, 0x3f, 0x00, 0x00, 0x00, // FRA_DSCP_MASK
     ];
 
     let mut sport_mask = vec![
@@ -26,7 +26,7 @@ fn test_rule_dscp_and_port_masks() {
 
     for (raw, expected) in [
         (dscp, RuleAttribute::Dscp(46)),
-        (dscp_mask, RuleAttribute::DscpMask(0xfc)),
+        (dscp_mask, RuleAttribute::DscpMask(0x3f)),
         (sport_mask, RuleAttribute::SourcePortMask(0x00ff)),
         (dport_mask, RuleAttribute::DestinationPortMask(0xff00)),
     ] {
@@ -60,4 +60,18 @@ fn test_rule_flowlabel_big_endian() {
         parsed.emit(&mut emitted).unwrap();
         assert_eq!(emitted, raw);
     }
+}
+
+#[test]
+fn test_rule_dscp_rejects_out_of_range_values() {
+    for attr in [RuleAttribute::Dscp(0x40), RuleAttribute::DscpMask(0x40)] {
+        let mut buffer = Vec::new();
+        let error = attr.emit(&mut buffer).unwrap_err();
+        assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
+        assert!(buffer.is_empty());
+    }
+
+    let mut buffer = Vec::new();
+    RuleAttribute::Dscp(0x3f).emit(&mut buffer).unwrap();
+    assert_eq!(buffer, vec![0x05, 0x00, 0x19, 0x00, 0x3f, 0x00, 0x00, 0x00]);
 }

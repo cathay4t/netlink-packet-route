@@ -45,6 +45,8 @@ const FRA_SPORT_MASK: u16 = 28;
 const FRA_DPORT_MASK: u16 = 29;
 const FRA_DSCP_MASK: u16 = 30;
 
+const RULE_DSCP_MAX: u8 = 0x3f;
+
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
 pub enum RuleAttribute {
@@ -146,6 +148,15 @@ impl Nla for RuleAttribute {
                 Ok(())
             }
             Self::Dscp(value) | Self::DscpMask(value) => {
+                if *value > RULE_DSCP_MAX {
+                    return Err(EncodeError::new(
+                        EncodeErrorKind::InvalidValue,
+                        format!(
+                            "DSCP value {value:#x} exceeds maximum \
+                             {RULE_DSCP_MAX:#x}"
+                        ),
+                    ));
+                }
                 out.push(*value);
                 Ok(())
             }

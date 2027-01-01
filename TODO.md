@@ -103,7 +103,7 @@ are intentionally left open.
 
 ## Rule
 
-- [ ] `RuleAttribute::Dscp` and `DscpMask` emit values outside the 6-bit
+- [x] `RuleAttribute::Dscp` and `DscpMask` emit values outside the 6-bit
       kernel mask, and the existing UAPI test fixture uses an invalid mask
       value.
 - [ ] `RuleUidRange` parse error says "port range" instead of "uid range".
