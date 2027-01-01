@@ -15,7 +15,7 @@ are intentionally left open.
       FreeBSD/Android test builds.
 - [x] `NFEA_DONT_REFRESH` accepts a non-empty payload during parsing even
       though the kernel defines it as `NLA_FLAG`.
-- [ ] `NeighbourState::from_str` cannot parse the `other(0x...)` form that its
+- [x] `NeighbourState::from_str` cannot parse the `other(0x...)` form that its
       `Display` implementation emits for unknown bits.
 - [ ] `AddressFamily` on FreeBSD omits real FreeBSD families exposed by libc
       (`AF_SLOW` through `AF_INET6_SDP`), so they only appear as `Other`.

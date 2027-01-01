@@ -112,9 +112,31 @@ impl std::str::FromStr for NeighbourState {
                 "noarp" => Self::NoArp,
                 "permanent" => Self::Permanent,
                 "none" => Self::None,
-                _ => {
-                    return Err(format!("Invalid state string '{state}'").into())
-                }
+                _ => match token
+                    .strip_prefix("other(0x")
+                    .and_then(|value| value.strip_suffix(')'))
+                {
+                    Some(hex) => {
+                        let bits =
+                            u16::from_str_radix(hex, 16).map_err(|_| {
+                                DecodeError::from(format!(
+                                    "Invalid state string '{state}'"
+                                ))
+                            })?;
+                        if bits == 0 || bits & NUD_KNOWN != 0 {
+                            return Err(format!(
+                                "Invalid state string '{state}'"
+                            )
+                            .into());
+                        }
+                        Self::from_bits_retain(bits)
+                    }
+                    None => {
+                        return Err(
+                            format!("Invalid state string '{state}'").into()
+                        )
+                    }
+                },
             };
             parsed |= flag;
             found = true;
@@ -201,5 +223,19 @@ mod tests {
             NeighbourState::from_bits_retain(0x100).to_string(),
             "other(0x100)"
         );
+    }
+
+    #[test]
+    fn test_neighbour_state_unknown_bits_round_trip() {
+        for state in [
+            NeighbourState::from_bits_retain(0x100),
+            NeighbourState::Reachable | NeighbourState::from_bits_retain(0x100),
+        ] {
+            let text = state.to_string();
+            assert_eq!(NeighbourState::from_str(&text).unwrap(), state);
+        }
+        assert!(NeighbourState::from_str("other(0x0)").is_err());
+        assert!(NeighbourState::from_str("other(0x1)").is_err());
+        assert!(NeighbourState::from_str("other(0xzzzz)").is_err());
     }
 }
