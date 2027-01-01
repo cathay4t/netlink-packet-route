@@ -2800,3 +2800,41 @@ fn test_vlan_protocol_unknown_value_round_trip() {
     parsed.emit(&mut emitted).unwrap();
     assert_eq!(emitted, raw);
 }
+
+fn cfm_test_nla(kind: u16, payload: &[u8]) -> Vec<u8> {
+    let mut raw = Vec::new();
+    raw.extend_from_slice(&((4 + payload.len()) as u16).to_ne_bytes());
+    raw.extend_from_slice(&kind.to_ne_bytes());
+    raw.extend_from_slice(payload);
+    while raw.len() % 4 != 0 {
+        raw.push(0);
+    }
+    raw
+}
+
+#[test]
+fn test_bridge_cfm_rejects_overlong_fixed_fields() {
+    let u32_nla = |kind| cfm_test_nla(kind, &1u32.to_ne_bytes());
+
+    let mut mep_payload = Vec::new();
+    mep_payload.extend(cfm_test_nla(1, &1u32.to_ne_bytes()));
+    mep_payload.extend(cfm_test_nla(2, &[0u8; 7]));
+    mep_payload.extend(u32_nla(3));
+    mep_payload.extend(u32_nla(4));
+    let raw = cfm_test_nla(10, &mep_payload);
+    assert!(BridgeCfmInfo::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+
+    let mut cc_payload = Vec::new();
+    cc_payload.extend(u32_nla(1));
+    cc_payload.extend(u32_nla(2));
+    cc_payload.extend(u32_nla(3));
+    cc_payload.extend(cfm_test_nla(4, &[0u8; 49]));
+    let raw = cfm_test_nla(11, &cc_payload);
+    assert!(BridgeCfmInfo::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+
+    let mut tx_payload = Vec::new();
+    tx_payload.extend(u32_nla(1));
+    tx_payload.extend(cfm_test_nla(2, &[0u8; 7]));
+    let raw = cfm_test_nla(13, &tx_payload);
+    assert!(BridgeCfmInfo::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+}

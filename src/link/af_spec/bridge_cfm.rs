@@ -543,8 +543,11 @@ impl BridgeCfmMepConfig {
                 1 => instance = Some(parse_u32(nla.value())?),
                 2 => {
                     let value = nla.value();
-                    if value.len() < 6 {
-                        return Err(DecodeError::from("short unicast mac"));
+                    if value.len() != 6 {
+                        return Err(DecodeError::from(format!(
+                            "invalid unicast mac length: {}",
+                            value.len()
+                        )));
                     }
                     let mut mac = [0u8; 6];
                     mac.copy_from_slice(&value[..6]);
@@ -590,8 +593,11 @@ impl BridgeCfmCcConfig {
                 3 => exp_interval = Some(parse_u32(nla.value())?.into()),
                 4 => {
                     let value = nla.value();
-                    if value.len() < 48 {
-                        return Err(DecodeError::from("short exp maid"));
+                    if value.len() != 48 {
+                        return Err(DecodeError::from(format!(
+                            "invalid exp maid length: {}",
+                            value.len()
+                        )));
                     }
                     let mut maid = [0u8; 48];
                     maid.copy_from_slice(&value[..48]);
@@ -665,8 +671,11 @@ impl BridgeCfmCcCcmTx {
                 1 => instance = Some(parse_u32(nla.value())?),
                 2 => {
                     let value = nla.value();
-                    if value.len() < 6 {
-                        return Err(DecodeError::from("short dmac"));
+                    if value.len() != 6 {
+                        return Err(DecodeError::from(format!(
+                            "invalid dmac length: {}",
+                            value.len()
+                        )));
                     }
                     let mut mac = [0u8; 6];
                     mac.copy_from_slice(&value[..6]);
