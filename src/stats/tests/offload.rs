@@ -374,3 +374,44 @@ fn test_parsing_short_offload_l3_stats() {
             .unwrap()
     );
 }
+
+#[test]
+fn test_hw_stats_info_preserves_malformed_fields() {
+    let raw = [
+        0x0c, 0x00, 0x03, 0x80, // IFLA_OFFLOAD_XSTATS_L3_STATS
+        0x06, 0x00, 0x01, 0x00, 0x01, 0x02, 0x00,
+        0x00, // invalid u8 payload
+    ];
+    let parsed =
+        HwStatsInfoEntry::parse(&NlaBuffer::new(&raw).unwrap()).unwrap();
+    assert_eq!(
+        parsed,
+        HwStatsInfoEntry::Other(DefaultNla::new(
+            3 | NLA_F_NESTED,
+            raw[4..].to_vec(),
+        ))
+    );
+    let mut buf = Vec::new();
+    parsed.emit(&mut buf).unwrap();
+    assert_eq!(buf, raw);
+}
+
+#[test]
+fn test_offload_xstats_preserves_malformed_hw_stats_info() {
+    use crate::stats::offload::parse_offload_xstats_inner;
+
+    let raw = [
+        0x0c, 0x00, 0x04, 0x00, // IFLA_STATS_LINK_OFFLOAD_XSTATS
+        0x08, 0x00, 0x02, 0x80, // IFLA_OFFLOAD_XSTATS_HW_S_INFO
+        0x02, 0x00, 0x00, 0x00, // truncated child NLA
+    ];
+    let parsed =
+        parse_offload_xstats_inner(&NlaBuffer::new(&raw).unwrap()).unwrap();
+    assert_eq!(
+        parsed,
+        vec![OffloadXstat::Other(DefaultNla::new(
+            2 | NLA_F_NESTED,
+            raw[8..].to_vec(),
+        ))]
+    );
+}

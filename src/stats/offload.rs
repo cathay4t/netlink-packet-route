@@ -75,10 +75,12 @@ pub(crate) fn parse_offload_xstats_inner(
             IFLA_OFFLOAD_XSTATS_CPU_HIT => OffloadXstat::CpuHit(
                 Stats64::parse(val).context("invalid cpu hit stats")?,
             ),
-            IFLA_OFFLOAD_XSTATS_HW_S_INFO => OffloadXstat::HwStatsInfo(
-                Vec::<HwStatsInfoEntry>::parse(&nla)
-                    .context("invalid hw stats info")?,
-            ),
+            IFLA_OFFLOAD_XSTATS_HW_S_INFO => {
+                match Vec::<HwStatsInfoEntry>::parse(&nla) {
+                    Ok(entries) => OffloadXstat::HwStatsInfo(entries),
+                    Err(_) => OffloadXstat::Other(DefaultNla::parse(&nla)?),
+                }
+            }
             IFLA_OFFLOAD_XSTATS_L3_STATS => OffloadXstat::L3Stats(
                 HwStats64::parse(val).context("invalid l3 stats")?,
             ),
@@ -235,8 +237,11 @@ impl HwStatsInfo {
     fn parse_supported(
         buf: &NlaBuffer<'_>,
     ) -> Result<Option<Self>, DecodeError> {
+        let Ok(nlas) = buf.nlas() else {
+            return Ok(None);
+        };
         let mut info = Self::default();
-        for nla in buf.nlas().context("invalid NLA in hw stats info")? {
+        for nla in nlas {
             let field = match nla.kind_bare() {
                 IFLA_OFFLOAD_XSTATS_HW_S_INFO_REQUEST => &mut info.request,
                 IFLA_OFFLOAD_XSTATS_HW_S_INFO_USED => &mut info.used,
@@ -245,10 +250,10 @@ impl HwStatsInfo {
             if field.is_some() {
                 return Ok(None);
             }
-            *field = Some(
-                parse_u8(nla.value()).context("invalid hw stats info flag")?
-                    > 0,
-            );
+            let Ok(value) = parse_u8(nla.value()) else {
+                return Ok(None);
+            };
+            *field = Some(value > 0);
         }
         Ok(Some(info))
     }

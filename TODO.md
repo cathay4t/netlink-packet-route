@@ -110,7 +110,7 @@ are intentionally left open.
 
 ## Stats
 
-- [ ] Malformed `IFLA_OFFLOAD_XSTATS_HW_S_INFO` entries abort decoding the
+- [x] Malformed `IFLA_OFFLOAD_XSTATS_HW_S_INFO` entries abort decoding the
       whole stats message instead of preserving the malformed entry as raw.
 
 ## TC
