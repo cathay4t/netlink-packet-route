@@ -466,3 +466,33 @@ fn test_parsing_link_proto_info_by_family() {
         assert_eq!(buf, raw);
     }
 }
+
+#[test]
+fn link_attribute_if_alias_empty_clears_alias() {
+    let empty = LinkAttribute::IfAlias(String::new());
+    let mut raw = Vec::new();
+    empty.emit(&mut raw).unwrap();
+    assert_eq!(raw, vec![0x04, 0x00, 20, 0x00]);
+    assert_eq!(
+        LinkAttribute::parse_with_param(
+            &NlaBuffer::new(&raw).unwrap(),
+            AddressFamily::Unspec
+        )
+        .unwrap(),
+        empty
+    );
+
+    let alias = LinkAttribute::IfAlias("eth0".to_string());
+    let mut raw = Vec::new();
+    alias.emit(&mut raw).unwrap();
+    assert_eq!(&raw[..4], &[0x09, 0x00, 20, 0x00]);
+    assert_eq!(&raw[4..9], b"eth0\0");
+    assert_eq!(
+        LinkAttribute::parse_with_param(
+            &NlaBuffer::new(&raw).unwrap(),
+            AddressFamily::Unspec
+        )
+        .unwrap(),
+        alias
+    );
+}

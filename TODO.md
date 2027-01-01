@@ -40,7 +40,7 @@ are intentionally left open.
 - [ ] Bridge CFM/MRP inner parsers drop unknown child attributes and accept
       inconsistent lengths. Needs maintainer feedback for the public API
       change needed to preserve unknown children.
-- [ ] `LinkAttribute::IfAlias` emits a one-byte NUL for `""` instead of the
+- [x] `LinkAttribute::IfAlias` emits a one-byte NUL for `""` instead of the
       zero-length payload the kernel uses to clear an alias.
 - [ ] XDP `IFLA_XDP_DRV_PROG_ID`, `IFLA_XDP_SKB_PROG_ID`, and
       `IFLA_XDP_HW_PROG_ID` parse errors all report the wrong attribute name.

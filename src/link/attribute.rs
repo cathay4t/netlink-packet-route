@@ -221,9 +221,14 @@ impl Nla for LinkAttribute {
             #[cfg(feature = "link-af-spec")]
             Self::AfSpecUnknown(bytes) => append_bytes(out, bytes.as_slice()),
 
+            Self::IfAlias(string) => {
+                if !string.is_empty() {
+                    append_bytes(out, string.as_bytes());
+                    out.push(0);
+                }
+            }
             Self::IfName(string)
             | Self::Qdisc(string)
-            | Self::IfAlias(string)
             | Self::PhysPortName(string)
             | Self::AltIfName(string)
             | Self::ParentDevName(string)
