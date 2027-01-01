@@ -627,9 +627,25 @@ fn test_parsing_u32_police_rate_table() {
 
 #[test]
 fn test_parsing_u32_police_rate_table_invalid_length() {
-    // TCA_POLICE_RATE with 5 bytes payload
-    let raw = vec![
-        0x09, 0x00, 0x02, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x00, 0x00,
-    ];
-    assert!(TcPoliceOption::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+    for len in [5usize, 8, 1028] {
+        let mut raw = Vec::new();
+        raw.extend_from_slice(&((4 + len) as u16).to_ne_bytes());
+        raw.extend_from_slice(&2u16.to_ne_bytes());
+        raw.resize(raw.len() + len, 0);
+        while raw.len() % 4 != 0 {
+            raw.push(0);
+        }
+        assert!(TcPoliceOption::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+    }
+
+    for option in [
+        TcPoliceOption::Rate(vec![0; 2]),
+        TcPoliceOption::PeakRate(vec![0; 255]),
+        TcPoliceOption::Rate(vec![0; 257]),
+    ] {
+        let mut buf = Vec::new();
+        let error = option.emit(&mut buf).unwrap_err();
+        assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
+        assert!(buf.is_empty());
+    }
 }

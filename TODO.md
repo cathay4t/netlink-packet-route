@@ -117,7 +117,7 @@ are intentionally left open.
 
 - [x] Flower `ct_label`/`ct_label_mask` parsing rejects valid short payloads
       that the kernel accepts and zero-fills.
-- [ ] `TCA_POLICE_RATE`/`TCA_POLICE_PEAKRATE` accept and emit rate tables of
+- [x] `TCA_POLICE_RATE`/`TCA_POLICE_PEAKRATE` accept and emit rate tables of
       arbitrary sizes instead of requiring `TC_RTAB_SIZE`.
 - [ ] `TCA_ACT_OPTIONS` emission always sets `NLA_F_NESTED`, which changes
       the attribute type when re-emitting kernel action dumps. Needs

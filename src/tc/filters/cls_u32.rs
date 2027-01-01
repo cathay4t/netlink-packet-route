@@ -621,6 +621,9 @@ const TCA_POLICE_PEAKRATE64: u16 = 9;
 const TCA_POLICE_PKTRATE64: u16 = 10;
 const TCA_POLICE_PKTBURST64: u16 = 11;
 
+const TC_RTAB_SIZE: usize = 1024;
+const TC_RTAB_ENTRIES: usize = TC_RTAB_SIZE / size_of::<u32>();
+
 /// Nested attributes of `TCA_U32_POLICE`.
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
@@ -645,6 +648,16 @@ impl Nla for TcPoliceOption {
         match self {
             Self::Tbf(v) => v.emit_nested(out)?,
             Self::Rate(v) | Self::PeakRate(v) => {
+                if v.len() != TC_RTAB_ENTRIES {
+                    return Err(EncodeError::new(
+                        EncodeErrorKind::InvalidValue,
+                        format!(
+                            "invalid police rate table length {}, expecting \
+                             {TC_RTAB_ENTRIES} entries",
+                            v.len()
+                        ),
+                    ));
+                }
                 for value in v {
                     append_u32(out, *value);
                 }
@@ -679,10 +692,10 @@ impl Nla for TcPoliceOption {
 }
 
 fn parse_rate_table(payload: &[u8]) -> Result<Vec<u32>, DecodeError> {
-    if payload.len() % size_of::<u32>() != 0 {
+    if payload.len() != TC_RTAB_SIZE {
         return Err(DecodeError::from(format!(
-            "expecting a multiple of {} bytes, but got {}",
-            size_of::<u32>(),
+            "invalid police rate table length {}, expecting {TC_RTAB_SIZE} \
+             bytes",
             payload.len()
         )));
     }
