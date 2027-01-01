@@ -234,7 +234,7 @@ impl<'a> ParseableParametrized<NlaBuffer<'a>, AddressFamily>
             }
             _ => Self::Other(
                 DefaultNla::parse(buf)
-                    .context("invalid link NLA value (unknown type)")?,
+                    .context("invalid neighbour NLA value (unknown type)")?,
             ),
         })
     }

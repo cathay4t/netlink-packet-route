@@ -23,7 +23,7 @@ are intentionally left open.
 - [ ] `NeighbourAddress` has no typed MCTP EID representation even though
       `AddressFamily::Mctp` is modeled. Needs maintainer feedback on naming
       and API shape.
-- [ ] Misleading diagnostics and documentation: neighbour unknown-attribute
+- [x] Misleading diagnostics and documentation: neighbour unknown-attribute
       context says "link", `NDTA_PARMS` error names the wrong attribute
       family, `neighbour_table` header comment names `rtgenmsg`, and `lib.rs`
       claims every feature has the same name as its module.

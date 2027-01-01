@@ -25,7 +25,7 @@ pub(crate) struct NeighbourTableMessageBuffer {
     _pad: [u8; 3],
 }
 
-// kernel code is `struct rtgenmsg`
+// kernel code is `struct ndtmsg`
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Default)]
 #[non_exhaustive]
 pub struct NeighbourTableHeader {

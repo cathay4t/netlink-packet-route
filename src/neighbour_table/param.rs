@@ -210,7 +210,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for NeighbourTableParameter {
                 })?,
             ),
             _ => Self::Other(DefaultNla::parse(buf).with_context(|| {
-                format!("invalid NDTA_PARMS attribute {payload:?}")
+                format!("invalid NDTPA attribute {payload:?}")
             })?),
         })
     }

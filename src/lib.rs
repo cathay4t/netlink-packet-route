@@ -22,8 +22,9 @@
 //!
 //! # Feature flags
 //!
-//! Every message family above has a cargo feature of the same name, and all of
-//! them are enabled by default through the `all` feature.
+//! Every message family above has a cargo feature, using hyphens for
+//! underscores in the `neighbour-table` feature name, and all of them are
+//! enabled by default through the `all` feature.
 //!
 //! Some features also enable a message family whose shared types they use in
 //! their public APIs:
