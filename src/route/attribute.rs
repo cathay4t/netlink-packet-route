@@ -241,11 +241,19 @@ impl<'a> ParseableParametrized<NlaBuffer<'a>, (AddressFamily, RouteLwEncapType)>
             RTA_NEWDST => {
                 // `RTA_NEWDST` holds a MPLS label stack for MPLS routes and
                 // a plain address for `ip route get ADDR as ADDR`. The
-                // `Mpls` address family only exists on the Linux and Fuchsia
-                // targets.
-                #[cfg(any(target_os = "linux", target_os = "fuchsia"))]
+                // `Mpls` address family only exists on the Linux, Fuchsia and
+                // Android targets.
+                #[cfg(any(
+                    target_os = "linux",
+                    target_os = "fuchsia",
+                    target_os = "android"
+                ))]
                 let mpls = address_family == AddressFamily::Mpls;
-                #[cfg(not(any(target_os = "linux", target_os = "fuchsia")))]
+                #[cfg(not(any(
+                    target_os = "linux",
+                    target_os = "fuchsia",
+                    target_os = "android"
+                )))]
                 let mpls = false;
                 if mpls {
                     Self::NewDestinationLabels(

@@ -42,7 +42,11 @@ impl RouteAddress {
             AddressFamily::Inet6 | AddressFamily::Other(RTNL_FAMILY_IP6MR) => {
                 Self::Inet6(parse_ipv6_addr(payload)?)
             }
-            #[cfg(any(target_os = "linux", target_os = "fuchsia"))]
+            #[cfg(any(
+                target_os = "linux",
+                target_os = "fuchsia",
+                target_os = "android"
+            ))]
             AddressFamily::Mpls => Self::Mpls(MplsLabel::parse(payload)?),
             _ => Self::Other(payload.to_vec()),
         })

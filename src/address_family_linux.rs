@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+const AF_IB: u8 = 27;
+const AF_MPLS: u8 = 28;
 const AF_KCM: u8 = 41;
 const AF_QIPCRTR: u8 = 42;
 const AF_SMC: u8 = 43;
@@ -37,9 +39,7 @@ pub enum AddressFamily {
     Pppox,
     Wanpipe,
     Llc,
-    #[cfg(not(target_os = "android"))]
     Ib,
-    #[cfg(not(target_os = "android"))]
     Mpls,
     Can,
     Tipc,
@@ -101,10 +101,8 @@ impl From<u8> for AddressFamily {
             d if d == libc::AF_PPPOX as u8 => Self::Pppox,
             d if d == libc::AF_WANPIPE as u8 => Self::Wanpipe,
             d if d == libc::AF_LLC as u8 => Self::Llc,
-            #[cfg(not(target_os = "android"))]
-            d if d == libc::AF_IB as u8 => Self::Ib,
-            #[cfg(not(target_os = "android"))]
-            d if d == libc::AF_MPLS as u8 => Self::Mpls,
+            d if d == AF_IB => Self::Ib,
+            d if d == AF_MPLS => Self::Mpls,
             d if d == libc::AF_CAN as u8 => Self::Can,
             d if d == libc::AF_TIPC as u8 => Self::Tipc,
             d if d == libc::AF_BLUETOOTH as u8 => Self::Bluetooth,
@@ -157,10 +155,8 @@ impl From<AddressFamily> for u8 {
             AddressFamily::Pppox => libc::AF_PPPOX as u8,
             AddressFamily::Wanpipe => libc::AF_WANPIPE as u8,
             AddressFamily::Llc => libc::AF_LLC as u8,
-            #[cfg(not(target_os = "android"))]
-            AddressFamily::Ib => libc::AF_IB as u8,
-            #[cfg(not(target_os = "android"))]
-            AddressFamily::Mpls => libc::AF_MPLS as u8,
+            AddressFamily::Ib => AF_IB,
+            AddressFamily::Mpls => AF_MPLS,
             AddressFamily::Can => libc::AF_CAN as u8,
             AddressFamily::Tipc => libc::AF_TIPC as u8,
             AddressFamily::Bluetooth => libc::AF_BLUETOOTH as u8,
@@ -213,9 +209,7 @@ impl std::fmt::Display for AddressFamily {
             Self::Pppox => f.write_str("pppox"),
             Self::Wanpipe => f.write_str("wanpipe"),
             Self::Llc => f.write_str("llc"),
-            #[cfg(not(target_os = "android"))]
             Self::Ib => f.write_str("ib"),
-            #[cfg(not(target_os = "android"))]
             Self::Mpls => f.write_str("mpls"),
             Self::Can => f.write_str("can"),
             Self::Tipc => f.write_str("tipc"),

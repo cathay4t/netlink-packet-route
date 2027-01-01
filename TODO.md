@@ -7,7 +7,7 @@ are intentionally left open.
 
 ## Core, address, neighbour
 
-- [ ] Android omits `AddressFamily::Ib` and `AddressFamily::Mpls`, and MPLS
+- [x] Android omits `AddressFamily::Ib` and `AddressFamily::Mpls`, and MPLS
       route decoding is disabled on Android even though the kernel ABI values
       are valid there.
 - [ ] Linux-only address, neighbour, route, and tc tests use Linux-only

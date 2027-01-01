@@ -23,11 +23,8 @@ fn test_linux_address_family_display() {
     assert_eq!(AddressFamily::Ieee802154.to_string(), "ieee802154");
     assert_eq!(AddressFamily::Qipcrtr.to_string(), "qipcrtr");
 
-    #[cfg(not(target_os = "android"))]
-    {
-        assert_eq!(AddressFamily::Ib.to_string(), "ib");
-        assert_eq!(AddressFamily::Mpls.to_string(), "mpls");
-    }
+    assert_eq!(AddressFamily::Ib.to_string(), "ib");
+    assert_eq!(AddressFamily::Mpls.to_string(), "mpls");
 }
 
 #[cfg(target_os = "freebsd")]
