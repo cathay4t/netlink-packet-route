@@ -113,4 +113,3 @@ pub use self::{
     wireless::WirelessEvent,
     xdp::{LinkXdp, XdpAttached, XdpFlags},
 };
-pub(crate) use self::{stats::StatsBuffer, stats64::Stats64Buffer};
