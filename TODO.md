@@ -32,7 +32,7 @@ are intentionally left open.
 
 - [x] `link_state::State::from_str` cannot parse the numeric `Other` form
       produced by `Display`.
-- [ ] `VlanProtocol::from_str` cannot parse the numeric `Other` form produced
+- [x] `VlanProtocol::from_str` cannot parse the numeric `Other` form produced
       by `Display`.
 - [ ] `LinkExtMask` is missing the `RTEXT_FILTER_NAME_ONLY` flag.
 - [ ] Bridge CFM/MRP parsers silently truncate MAC/MAID fields longer than

@@ -59,7 +59,9 @@ impl std::str::FromStr for VlanProtocol {
         } else if s.eq_ignore_ascii_case("802.1ad") {
             Ok(Self::Ieee8021Ad)
         } else {
-            Err(DecodeError::from(format!("unknown VLAN protocol: {s}")))
+            s.parse::<u16>().map(Self::from).map_err(|_| {
+                DecodeError::from(format!("unknown VLAN protocol: {s}"))
+            })
         }
     }
 }
