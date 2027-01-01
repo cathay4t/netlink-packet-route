@@ -297,7 +297,7 @@ fn test_parsing_link_can_state() {
 #[test]
 fn can_bittiming_const_name_must_fit_wire_field() {
     let attr = CanBitTimingConst {
-        name: "x".repeat(16),
+        name: "x".repeat(17),
         ..Default::default()
     };
     let mut buf = Vec::new();
@@ -315,4 +315,22 @@ fn can_bittiming_const_name_accepts_maximum_length() {
     let mut buf = Vec::new();
     attr.emit(&mut buf).unwrap();
     assert_eq!(&buf[..16], b"xxxxxxxxxxxxxxx\0");
+
+    let attr = CanBitTimingConst {
+        name: "x".repeat(16),
+        ..Default::default()
+    };
+    let mut buf = Vec::new();
+    attr.emit(&mut buf).unwrap();
+    assert_eq!(&buf[..16], b"xxxxxxxxxxxxxxxx");
+
+    let mut raw = vec![0x34, 0x00, 0x02, 0x00];
+    raw.extend_from_slice(&[b'x'; 16]);
+    raw.resize(raw.len() + 32, 0);
+    match InfoCan::parse(&NlaBuffer::new(&raw).unwrap()).unwrap() {
+        InfoCan::BitTimingConst(const_attr) => {
+            assert_eq!(const_attr.name, "x".repeat(16));
+        }
+        other => panic!("unexpected attribute: {other:?}"),
+    }
 }

@@ -422,18 +422,20 @@ const CAN_BITTIMING_CONST_LEN: usize = 48;
 impl Emitable for CanBitTimingConst {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let name_bytes = self.name.as_bytes();
-        if name_bytes.len() > 15 {
+        if name_bytes.len() > 16 {
             return Err(EncodeError::new(
                 EncodeErrorKind::InvalidValue,
                 format!(
-                    "CAN bittiming const name is {} bytes, maximum is 15",
+                    "CAN bittiming const name is {} bytes, maximum is 16",
                     name_bytes.len()
                 ),
             ));
         }
         let start = out.len();
         append_bytes(out, name_bytes);
-        out.push(0);
+        if name_bytes.len() < 16 {
+            out.push(0);
+        }
         let padding = start + 16 - out.len();
         out.append_zeroed(padding)?;
         append_u32(out, self.tseg1_min);

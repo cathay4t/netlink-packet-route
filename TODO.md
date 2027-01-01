@@ -60,7 +60,7 @@ are intentionally left open.
       wrap for very long lists.
 - [ ] `InfoBond` loses unknown target children and original slot indices on
       parse/emit. Needs maintainer feedback for the richer public API shape.
-- [ ] `CanBitTimingConst` parses a 16-byte non-NUL name but refuses to emit
+- [x] `CanBitTimingConst` parses a 16-byte non-NUL name but refuses to emit
       it, breaking parse/emit round-tripping.
 - [ ] Fixed-size struct parsers accept trailing bytes or return inconsistent
       length errors for `BridgeId`, CAN timing/mode/counter structs,
