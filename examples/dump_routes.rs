@@ -30,17 +30,25 @@ fn main() {
         println!("SEND ERROR {e}");
     }
 
-    let mut receive_buffer = vec![0; 4096];
+    let mut receive_buffer = vec![0; 65536];
     let mut offset = 0;
 
     // we set the NLM_F_DUMP flag so we expect a multipart rx_packet in
     // response.
     while let Ok(size) = socket.recv(&mut receive_buffer[..], 0) {
         loop {
-            let bytes = &receive_buffer[offset..];
+            let bytes = &receive_buffer[offset..size];
             let rx_packet =
-                <NetlinkMessage<RouteNetlinkMessage>>::deserialize(bytes)
-                    .unwrap();
+                match <NetlinkMessage<RouteNetlinkMessage>>::deserialize(bytes)
+                {
+                    Ok(packet) => packet,
+                    Err(err) => {
+                        eprintln!(
+                            "Failed to deserialize netlink message: {err}"
+                        );
+                        return;
+                    }
+                };
             println!("<<< {rx_packet:?}");
 
             if matches!(rx_packet.payload, NetlinkPayload::Done(_)) {
@@ -48,8 +56,13 @@ fn main() {
                 return;
             }
 
-            offset += rx_packet.header.length as usize;
-            if offset == size || rx_packet.header.length == 0 {
+            let length = rx_packet.header.length as usize;
+            if length == 0 {
+                offset = 0;
+                break;
+            }
+            offset = offset.saturating_add(length);
+            if offset >= size {
                 offset = 0;
                 break;
             }

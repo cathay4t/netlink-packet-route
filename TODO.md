@@ -125,5 +125,5 @@ are intentionally left open.
 - [ ] `TcActionList` normalizes action slot numbers on emission, losing
       original slot values from kernel dumps. Needs maintainer feedback if
       byte-exact round-tripping is desired.
-- [ ] Dump examples use a fixed 4 KiB receive buffer, parse past the received
+- [x] Dump examples use a fixed 4 KiB receive buffer, parse past the received
       length, advance offsets without bounds checks, and panic on errors.

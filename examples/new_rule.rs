@@ -47,10 +47,10 @@ fn main() {
         .send(&buf, 0)
         .expect("failed to send netlink message");
 
-    let mut receive_buffer = vec![0; 4096];
+    let mut receive_buffer = vec![0; 65536];
 
-    while let Ok(_size) = socket.recv(&mut receive_buffer, 0) {
-        let bytes = &receive_buffer[..];
+    while let Ok(size) = socket.recv(&mut receive_buffer, 0) {
+        let bytes = &receive_buffer[..size];
         let rx_packet =
             <NetlinkMessage<RouteNetlinkMessage>>::deserialize(bytes);
         println!("<<< {rx_packet:?}");

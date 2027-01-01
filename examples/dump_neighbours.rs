@@ -32,17 +32,25 @@ fn main() {
     println!(">>> {req:?}");
     socket.send(&buf[..], 0).unwrap();
 
-    let mut receive_buffer = vec![0; 4096];
+    let mut receive_buffer = vec![0; 65536];
     let mut offset = 0;
 
     'outer: loop {
         let size = socket.recv(&mut receive_buffer[..], 0).unwrap();
 
         loop {
-            let bytes = &receive_buffer[offset..];
+            let bytes = &receive_buffer[offset..size];
             // Parse the message
             let msg: NetlinkMessage<RouteNetlinkMessage> =
-                NetlinkMessage::deserialize(bytes).unwrap();
+                match NetlinkMessage::deserialize(bytes) {
+                    Ok(msg) => msg,
+                    Err(err) => {
+                        eprintln!(
+                            "Failed to deserialize netlink message: {err}"
+                        );
+                        return;
+                    }
+                };
 
             match msg.payload {
                 NetlinkPayload::Done(_) => break 'outer,
@@ -63,8 +71,13 @@ fn main() {
                 _ => {}
             }
 
-            offset += msg.header.length as usize;
-            if offset == size || msg.header.length == 0 {
+            let length = msg.header.length as usize;
+            if length == 0 {
+                offset = 0;
+                break;
+            }
+            offset = offset.saturating_add(length);
+            if offset >= size {
                 offset = 0;
                 break;
             }
