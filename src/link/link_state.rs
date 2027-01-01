@@ -78,7 +78,9 @@ impl std::str::FromStr for State {
             s if s.eq_ignore_ascii_case("testing") => Ok(Self::Testing),
             s if s.eq_ignore_ascii_case("dormant") => Ok(Self::Dormant),
             s if s.eq_ignore_ascii_case("up") => Ok(Self::Up),
-            _ => Err(format!("Invalid operstate: {s}").into()),
+            _ => s.parse::<u8>().map(Self::from).map_err(|_| {
+                DecodeError::from(format!("Invalid operstate: {s}"))
+            }),
         }
     }
 }
@@ -95,5 +97,21 @@ impl From<State> for u8 {
             State::Up => IF_OPER_UP,
             State::Other(other) => other,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::str::FromStr;
+
+    use super::State;
+
+    #[test]
+    fn state_other_round_trips_numeric_display() {
+        let state = State::Other(77);
+        assert_eq!(state.to_string(), "77");
+        assert_eq!(State::from_str("77").unwrap(), state);
+        assert_eq!(State::from_str("up").unwrap(), State::Up);
+        assert!(State::from_str("bogus").is_err());
     }
 }

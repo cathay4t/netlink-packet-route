@@ -30,7 +30,7 @@ are intentionally left open.
 
 ## Link core, AF_SPEC, SR-IOV
 
-- [ ] `link_state::State::from_str` cannot parse the numeric `Other` form
+- [x] `link_state::State::from_str` cannot parse the numeric `Other` form
       produced by `Display`.
 - [ ] `VlanProtocol::from_str` cannot parse the numeric `Other` form produced
       by `Display`.
