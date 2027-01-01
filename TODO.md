@@ -52,7 +52,7 @@ are intentionally left open.
 ## Link info
 
 - [x] `InfoBond::NsIp6Target` drops `NLA_F_NESTED` when emitting.
-- [ ] `VecLinkInfo::parse` requires `IFLA_INFO_KIND` before
+- [x] `VecLinkInfo::parse` requires `IFLA_INFO_KIND` before
       `IFLA_INFO_DATA`/`XSTATS` and slave kind before slave data, unlike the
       kernel and its own emitter.
 - [ ] `InfoBond` silently ignores malformed or wrong-family

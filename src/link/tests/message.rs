@@ -6,8 +6,8 @@ use netlink_packet_core::{
 
 use crate::{
     link::{
-        link_flag::LinkFlags, LinkAttribute, LinkHeader, LinkLayerType,
-        LinkMessage, LinkMode, State,
+        link_flag::LinkFlags, LinkAttribute, LinkHeader, LinkInfo,
+        LinkLayerType, LinkMessage, LinkMode, State,
     },
     AddressFamily,
 };
@@ -495,4 +495,64 @@ fn link_attribute_if_alias_empty_clears_alias() {
         .unwrap(),
         alias
     );
+}
+
+#[test]
+fn link_info_parses_data_before_kind() {
+    use netlink_packet_core::ParseableParametrized;
+
+    use crate::link::{InfoBridge, InfoData, InfoKind};
+
+    // IFLA_LINKINFO with IFLA_INFO_DATA before IFLA_INFO_KIND. The data is
+    // an `IFLA_BR_VLAN_PROTOCOL` attribute set to 802.1Q.
+    let raw = vec![
+        0x1c, 0x00, 18, 0x00, // IFLA_LINKINFO
+        0x0c, 0x00, 2, 0x00, // IFLA_INFO_DATA
+        0x06, 0x00, 8, 0x00, 0x81, 0x00, 0x00, 0x00, // VLAN protocol
+        0x0b, 0x00, 1, 0x00, // IFLA_INFO_KIND
+        b'b', b'r', b'i', b'd', b'g', b'e', 0x00, 0x00,
+    ];
+    let expected = LinkAttribute::LinkInfo(vec![
+        LinkInfo::Data(InfoData::Bridge(vec![InfoBridge::VlanProtocol(
+            crate::link::VlanProtocol::Ieee8021Q,
+        )])),
+        LinkInfo::Kind(InfoKind::Bridge),
+    ]);
+    let parsed = LinkAttribute::parse_with_param(
+        &NlaBuffer::new(&raw).unwrap(),
+        AddressFamily::Unspec,
+    )
+    .unwrap();
+    assert_eq!(parsed, expected);
+    let mut emitted = Vec::new();
+    parsed.emit(&mut emitted).unwrap();
+    assert_eq!(emitted, raw);
+}
+
+#[test]
+fn link_info_port_parses_data_before_kind() {
+    use netlink_packet_core::ParseableParametrized;
+
+    use crate::link::{InfoPortData, InfoPortKind};
+
+    // IFLA_LINKINFO with IFLA_INFO_PORT_DATA before IFLA_INFO_PORT_KIND.
+    let raw = vec![
+        0x14, 0x00, 18, 0x00, // IFLA_LINKINFO
+        0x04, 0x00, 5, 0x00, // IFLA_INFO_PORT_DATA (empty team port list)
+        0x09, 0x00, 4, 0x00, // IFLA_INFO_PORT_KIND
+        b't', b'e', b'a', b'm', 0x00, 0x00, 0x00, 0x00,
+    ];
+    let expected = LinkAttribute::LinkInfo(vec![
+        LinkInfo::PortData(InfoPortData::TeamPort(vec![])),
+        LinkInfo::PortKind(InfoPortKind::Team),
+    ]);
+    let parsed = LinkAttribute::parse_with_param(
+        &NlaBuffer::new(&raw).unwrap(),
+        AddressFamily::Unspec,
+    )
+    .unwrap();
+    assert_eq!(parsed, expected);
+    let mut emitted = Vec::new();
+    parsed.emit(&mut emitted).unwrap();
+    assert_eq!(emitted, raw);
 }

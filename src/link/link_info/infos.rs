@@ -109,61 +109,78 @@ pub(crate) struct VecLinkInfo(pub(crate) Vec<LinkInfo>);
 
 impl<'a> Parseable<NlaBuffer<'a>> for VecLinkInfo {
     fn parse(buf: &NlaBuffer<'a>) -> Result<Self, DecodeError> {
+        let children: Vec<_> = buf.nlas()?.collect();
+        let mut fallback_link_kind = None;
+        let mut fallback_port_kind = None;
+        for nla in &children {
+            match nla.kind_bare() {
+                IFLA_INFO_KIND => {
+                    fallback_link_kind = Some(InfoKind::parse(nla)?);
+                }
+                IFLA_INFO_PORT_KIND => {
+                    fallback_port_kind = Some(InfoPortKind::parse(nla)?);
+                }
+                _ => {}
+            }
+        }
+
         let mut nlas = Vec::new();
         let mut link_info_kind: Option<InfoKind> = None;
         let mut link_info_port_kind: Option<InfoPortKind> = None;
-        for nla in buf.nlas()? {
+        for nla in &children {
             match nla.kind_bare() {
                 IFLA_INFO_XSTATS => {
-                    if let Some(link_info_kind) = &link_info_kind {
-                        nlas.push(LinkInfo::Xstats(
-                            LinkXstats::parse_with_param(&nla, link_info_kind)?,
-                        ));
-                    } else {
+                    let Some(link_info_kind) =
+                        link_info_kind.as_ref().or(fallback_link_kind.as_ref())
+                    else {
                         return Err("IFLA_INFO_XSTATS is not preceded by an \
                                     IFLA_INFO_KIND"
                             .into());
-                    }
+                    };
+                    nlas.push(LinkInfo::Xstats(LinkXstats::parse_with_param(
+                        nla,
+                        link_info_kind,
+                    )?));
                 }
                 IFLA_INFO_PORT_KIND => {
-                    let parsed = InfoPortKind::parse(&nla)?;
+                    let parsed = InfoPortKind::parse(nla)?;
                     nlas.push(LinkInfo::PortKind(parsed.clone()));
                     link_info_port_kind = Some(parsed);
                 }
                 IFLA_INFO_PORT_DATA => {
-                    if let Some(link_info_port_kind) = link_info_port_kind {
-                        nlas.push(LinkInfo::PortData(
-                            InfoPortData::parse_with_param(
-                                &nla,
-                                link_info_port_kind,
-                            )?,
-                        ));
-                    } else {
+                    let Some(port_kind) = link_info_port_kind
+                        .as_ref()
+                        .or(fallback_port_kind.as_ref())
+                    else {
                         return Err("IFLA_INFO_PORT_DATA is not preceded by \
                                     an IFLA_INFO_PORT_KIND"
                             .into());
-                    }
+                    };
+                    nlas.push(LinkInfo::PortData(
+                        InfoPortData::parse_with_param(nla, port_kind.clone())?,
+                    ));
                     link_info_port_kind = None;
                 }
                 IFLA_INFO_KIND => {
-                    let parsed = InfoKind::parse(&nla)?;
+                    let parsed = InfoKind::parse(nla)?;
                     nlas.push(LinkInfo::Kind(parsed.clone()));
                     link_info_kind = Some(parsed);
                 }
                 IFLA_INFO_DATA => {
-                    if let Some(link_info_kind) = &link_info_kind {
-                        nlas.push(LinkInfo::Data(InfoData::parse_with_param(
-                            &nla,
-                            link_info_kind,
-                        )?));
-                    } else {
+                    let Some(link_info_kind) =
+                        link_info_kind.as_ref().or(fallback_link_kind.as_ref())
+                    else {
                         return Err("IFLA_INFO_DATA is not preceded by an \
                                     IFLA_INFO_KIND"
                             .into());
-                    }
+                    };
+                    nlas.push(LinkInfo::Data(InfoData::parse_with_param(
+                        nla,
+                        link_info_kind,
+                    )?));
                 }
                 _kind => nlas.push(LinkInfo::Other(
-                    DefaultNla::parse(&nla).with_context(|| {
+                    DefaultNla::parse(nla).with_context(|| {
                         format!("Unknown NLA type for IFLA_INFO_DATA {nla:?}")
                     })?,
                 )),
