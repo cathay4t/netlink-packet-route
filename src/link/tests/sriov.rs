@@ -374,3 +374,13 @@ fn test_vf_node_guid_without_padding() {
         assert_eq!(buf, raw);
     }
 }
+
+#[test]
+fn test_vf_node_guid_rejects_malformed_lengths() {
+    for len in [0usize, 11, 13, 14, 15, 17] {
+        assert!(
+            VfInfoGuid::parse(&vec![0u8; len]).is_err(),
+            "accepted IFLA_VF_GUID payload of {len} bytes"
+        );
+    }
+}

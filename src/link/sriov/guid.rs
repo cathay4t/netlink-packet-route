@@ -35,15 +35,16 @@ impl VfInfoGuid {
 
 impl VfInfoGuid {
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
-        let guid_offset = if payload.len() >= VF_INFO_GUID_PADDED_LEN {
-            8
-        } else if payload.len() >= VF_INFO_GUID_UNPADDED_LEN {
-            4
-        } else {
-            return Err(DecodeError::buffer_too_small(
-                payload.len(),
-                VF_INFO_GUID_LEN,
-            ));
+        let guid_offset = match payload.len() {
+            VF_INFO_GUID_UNPADDED_LEN => 4,
+            VF_INFO_GUID_PADDED_LEN => 8,
+            len => {
+                return Err(DecodeError::from(format!(
+                    "invalid IFLA_VF_GUID length {len}, expecting \
+                     {VF_INFO_GUID_UNPADDED_LEN} or {VF_INFO_GUID_PADDED_LEN} \
+                     bytes"
+                )));
+            }
         };
         Ok(Self::new(
             parse_u32(&payload[..4])?,

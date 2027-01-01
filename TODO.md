@@ -46,7 +46,7 @@ are intentionally left open.
       `IFLA_XDP_HW_PROG_ID` parse errors all report the wrong attribute name.
 - [x] `IFLA_STATS` and `IFLA_STATS64` parsing redundantly expands and copies
       the payload before parsing it.
-- [ ] `VfInfoGuid::parse` accepts malformed payload lengths 13..15 as the
+- [x] `VfInfoGuid::parse` accepts malformed payload lengths 13..15 as the
       12-byte layout and silently ignores trailing bytes.
 
 ## Link info
