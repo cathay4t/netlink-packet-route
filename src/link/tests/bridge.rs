@@ -2838,3 +2838,14 @@ fn test_bridge_cfm_rejects_overlong_fixed_fields() {
     let raw = cfm_test_nla(13, &tx_payload);
     assert!(BridgeCfmInfo::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
 }
+
+#[test]
+fn bridge_fixed_size_attributes_reject_trailing_bytes() {
+    use netlink_packet_core::Parseable;
+
+    assert!(BridgeId::parse(&[0u8; 9]).is_err());
+    assert!(BridgeBooleanOptions::parse(&[0u8; 9]).is_err());
+
+    let raw = [0x0d, 0x00, 46, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    assert!(InfoBridge::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+}

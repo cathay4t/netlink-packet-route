@@ -82,10 +82,9 @@ impl<'a> Parseable<NlaBuffer<'a>> for InfoRmNet {
                     .context("invalid IFLA_RMNET_MUX_ID value")?,
             ),
             IFLA_RMNET_FLAGS => {
-                if payload.len() < 8 {
+                if payload.len() != 8 {
                     return Err(format!(
-                        "invalid IFLA_RMNET_FLAGS: got {} bytes, expected at \
-                         least 8",
+                        "invalid IFLA_RMNET_FLAGS: expected 8 bytes, got {}",
                         payload.len()
                     )
                     .into());

@@ -28,7 +28,7 @@ impl BridgeBooleanOptions {
 impl<T: AsRef<[u8]> + ?Sized> Parseable<T> for BridgeBooleanOptions {
     fn parse(buf: &T) -> Result<Self, DecodeError> {
         let buf = buf.as_ref();
-        if buf.len() < BUFF_LEN {
+        if buf.len() != BUFF_LEN {
             return Err(DecodeError::from(format!(
                 "Invalid length for IFLA_BR_MULTI_BOOLOPT data, expecting {}, \
                  but got {}",

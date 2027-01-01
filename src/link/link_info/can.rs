@@ -74,8 +74,13 @@ impl CanBitTiming {
     }
 
     fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
-        if payload.len() < CAN_BITTIMING_LEN {
-            return Err("invalid IFLA_CAN_BITTIMING: expected 32 bytes".into());
+        if payload.len() != CAN_BITTIMING_LEN {
+            return Err(format!(
+                "invalid IFLA_CAN_BITTIMING: expected {} bytes, got {}",
+                CAN_BITTIMING_LEN,
+                payload.len()
+            )
+            .into());
         }
         Ok(Self {
             bitrate: parse_u32(&payload[0..4])
@@ -166,8 +171,13 @@ impl CanCtrlMode {
     }
 
     fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
-        if payload.len() < CAN_CTRLMODE_LEN {
-            return Err("invalid IFLA_CAN_CTRLMODE: expected 8 bytes".into());
+        if payload.len() != CAN_CTRLMODE_LEN {
+            return Err(format!(
+                "invalid IFLA_CAN_CTRLMODE: expected {} bytes, got {}",
+                CAN_CTRLMODE_LEN,
+                payload.len()
+            )
+            .into());
         }
         Ok(Self {
             mask: CanCtrlModeFlags::from_bits_retain(
@@ -204,8 +214,13 @@ impl CanClock {
     }
 
     fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
-        if payload.len() < CAN_CLOCK_LEN {
-            return Err("invalid IFLA_CAN_CLOCK: expected 4 bytes".into());
+        if payload.len() != CAN_CLOCK_LEN {
+            return Err(format!(
+                "invalid IFLA_CAN_CLOCK: expected {} bytes, got {}",
+                CAN_CLOCK_LEN,
+                payload.len()
+            )
+            .into());
         }
         Ok(Self {
             freq: parse_u32(payload).context("invalid IFLA_CAN_CLOCK value")?,
@@ -238,10 +253,13 @@ impl CanBerrCounter {
     }
 
     fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
-        if payload.len() < CAN_BERR_COUNTER_LEN {
-            return Err(
-                "invalid IFLA_CAN_BERR_COUNTER: expected 4 bytes".into()
-            );
+        if payload.len() != CAN_BERR_COUNTER_LEN {
+            return Err(format!(
+                "invalid IFLA_CAN_BERR_COUNTER: expected {} bytes, got {}",
+                CAN_BERR_COUNTER_LEN,
+                payload.len()
+            )
+            .into());
         }
         Ok(Self {
             txerr: parse_u16(&payload[0..2])
@@ -460,10 +478,13 @@ impl CanBitTimingConst {
     }
 
     fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
-        if payload.len() < CAN_BITTIMING_CONST_LEN {
-            return Err(
-                "invalid IFLA_CAN_BITTIMING_CONST: expected 48 bytes".into()
-            );
+        if payload.len() != CAN_BITTIMING_CONST_LEN {
+            return Err(format!(
+                "invalid IFLA_CAN_BITTIMING_CONST: expected {} bytes, got {}",
+                CAN_BITTIMING_CONST_LEN,
+                payload.len()
+            )
+            .into());
         }
         let name_end = payload[..16].iter().position(|&b| b == 0).unwrap_or(16);
         let name = String::from_utf8_lossy(&payload[..name_end]).to_string();

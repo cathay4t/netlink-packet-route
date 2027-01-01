@@ -334,3 +334,20 @@ fn can_bittiming_const_name_accepts_maximum_length() {
         other => panic!("unexpected attribute: {other:?}"),
     }
 }
+
+#[test]
+fn can_fixed_size_attributes_reject_trailing_bytes() {
+    for (kind, len) in [(1u16, 33usize), (2, 49), (3, 5), (5, 9), (8, 5)] {
+        let mut raw = Vec::new();
+        raw.extend_from_slice(&((4 + len) as u16).to_ne_bytes());
+        raw.extend_from_slice(&kind.to_ne_bytes());
+        raw.resize(raw.len() + len, 0);
+        while raw.len() % 4 != 0 {
+            raw.push(0);
+        }
+        assert!(
+            InfoCan::parse(&NlaBuffer::new(&raw).unwrap()).is_err(),
+            "accepted IFLA_CAN kind {kind} payload of {len} bytes"
+        );
+    }
+}

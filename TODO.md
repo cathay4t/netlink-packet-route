@@ -62,7 +62,7 @@ are intentionally left open.
       parse/emit. Needs maintainer feedback for the richer public API shape.
 - [x] `CanBitTimingConst` parses a 16-byte non-NUL name but refuses to emit
       it, breaking parse/emit round-tripping.
-- [ ] Fixed-size struct parsers accept trailing bytes or return inconsistent
+- [x] Fixed-size struct parsers accept trailing bytes or return inconsistent
       length errors for `BridgeId`, CAN timing/mode/counter structs,
       `BridgeBooleanOptions`, and `InfoRmNet`.
 - [ ] `InfoXfrm` lacks a typed `IFLA_XFRM_COLLECT_METADATA` flag. Needs

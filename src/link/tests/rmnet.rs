@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 use std::net::Ipv6Addr;
 
-use netlink_packet_core::{Emitable, Parseable};
+use netlink_packet_core::{Emitable, NlaBuffer, Parseable};
 
 use crate::{
     link::{
@@ -267,4 +267,13 @@ fn test_parsing_link_rmnet() {
     expected.emit(&mut buf).unwrap();
 
     assert_eq!(buf, raw);
+}
+
+#[test]
+fn rmnet_flags_rejects_trailing_bytes() {
+    let raw = [
+        0x0d, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00,
+    ];
+    assert!(InfoRmNet::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
 }

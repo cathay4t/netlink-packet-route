@@ -679,12 +679,17 @@ impl BridgeId {
     }
 
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+        let expected = std::mem::size_of::<BridgeIdBuffer>();
+        if payload.len() != expected {
+            return Err(format!(
+                "invalid bridge ID length {}, expecting {expected}",
+                payload.len()
+            )
+            .into());
+        }
         let (raw, _) =
             BridgeIdBuffer::ref_from_prefix(payload).map_err(|_| {
-                DecodeError::buffer_too_small(
-                    payload.len(),
-                    std::mem::size_of::<BridgeIdBuffer>(),
-                )
+                DecodeError::buffer_too_small(payload.len(), expected)
             })?;
         Ok(Self::from(raw.clone()))
     }
