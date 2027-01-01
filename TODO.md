@@ -82,7 +82,7 @@ are intentionally left open.
 
 ## Route
 
-- [ ] `Seg6LocalAction::from(0)` returns `Other(0)` instead of `Unspec`.
+- [x] `Seg6LocalAction::from(0)` returns `Other(0)` instead of `Unspec`.
 - [ ] `Seg6LocalSrh` accepts non-type-4 routing headers on parse and emits
       non-type-4 routing headers instead of validating the SRH type.
 - [ ] Multi-option Geneve emission packs all options into one attribute,

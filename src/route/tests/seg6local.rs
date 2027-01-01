@@ -808,3 +808,18 @@ fn test_seg6local_srh_first_segment() {
     parsed.emit(&mut buf).unwrap();
     assert_eq!(buf, raw);
 }
+
+#[test]
+fn test_seg6local_action_unspec_round_trip() {
+    assert_eq!(Seg6LocalAction::from(0), Seg6LocalAction::Unspec);
+    assert_eq!(u32::from(Seg6LocalAction::Unspec), 0);
+    assert_eq!(Seg6LocalAction::Unspec.to_string(), "unspec");
+
+    let raw = [0x08, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00];
+    let parsed =
+        RouteSeg6LocalTunnel::parse(&NlaBuffer::new(&raw).unwrap()).unwrap();
+    assert_eq!(
+        parsed,
+        RouteSeg6LocalTunnel::Action(Seg6LocalAction::Unspec)
+    );
+}

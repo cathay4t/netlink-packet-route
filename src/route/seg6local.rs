@@ -35,6 +35,7 @@ const SEG6_LOCAL_SEGMENT_LEN: usize = 16;
 /// Compatibility alias for the `SR6_FLAG1_*` flags of an SRH.
 pub type Seg6LocalSrhFlags = Seg6SrhFlags;
 
+const SEG6_LOCAL_ACTION_UNSPEC: u32 = 0;
 const SEG6_LOCAL_ACTION_END: u32 = 1;
 const SEG6_LOCAL_ACTION_END_X: u32 = 2;
 const SEG6_LOCAL_ACTION_END_T: u32 = 3;
@@ -81,6 +82,7 @@ pub enum Seg6LocalAction {
 impl From<u32> for Seg6LocalAction {
     fn from(d: u32) -> Self {
         match d {
+            SEG6_LOCAL_ACTION_UNSPEC => Self::Unspec,
             SEG6_LOCAL_ACTION_END => Self::End,
             SEG6_LOCAL_ACTION_END_X => Self::EndX,
             SEG6_LOCAL_ACTION_END_T => Self::EndT,
@@ -105,7 +107,7 @@ impl From<u32> for Seg6LocalAction {
 impl From<Seg6LocalAction> for u32 {
     fn from(v: Seg6LocalAction) -> Self {
         match v {
-            Seg6LocalAction::Unspec => 0,
+            Seg6LocalAction::Unspec => SEG6_LOCAL_ACTION_UNSPEC,
             Seg6LocalAction::End => SEG6_LOCAL_ACTION_END,
             Seg6LocalAction::EndX => SEG6_LOCAL_ACTION_END_X,
             Seg6LocalAction::EndT => SEG6_LOCAL_ACTION_END_T,
