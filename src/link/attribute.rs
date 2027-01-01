@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-use std::{mem::size_of, os::unix::io::RawFd};
+use std::os::unix::io::RawFd;
 
 use netlink_packet_core::{
     append_bytes, append_i32, append_u16, append_u32, append_u64, parse_i32,
@@ -9,10 +9,9 @@ use netlink_packet_core::{
 };
 
 use super::{
-    buffer_tool::expand_buffer_if_small, devlink_port::DevlinkPort,
-    dpll_pin::DpllPin, LinkEvent, LinkExtMask, LinkMode, LinkPhysId,
-    LinkProtocolDownReason, LinkXdp, Map, Prop, State, Stats, Stats64,
-    Stats64Buffer, StatsBuffer, WirelessEvent,
+    devlink_port::DevlinkPort, dpll_pin::DpllPin, LinkEvent, LinkExtMask,
+    LinkMode, LinkPhysId, LinkProtocolDownReason, LinkXdp, Map, Prop, State,
+    Stats, Stats64, WirelessEvent,
 };
 #[cfg(feature = "link-info")]
 use super::{link_info::VecLinkInfo, InfoBridgePort, LinkInfo};
@@ -608,30 +607,15 @@ impl<'a> ParseableParametrized<NlaBuffer<'a>, AddressFamily> for LinkAttribute {
                     format!("Invalid IFLA_MAP value {payload:?}")
                 })?)
             }
-            IFLA_STATS => Self::Stats(
-                super::Stats::parse(
-                    expand_buffer_if_small(
-                        payload,
-                        size_of::<StatsBuffer>(),
-                        "IFLA_STATS",
-                    )
-                    .as_slice(),
-                )
-                .with_context(|| {
-                    format!("Invalid IFLA_STATS value {payload:?}")
-                })?,
-            ),
+            IFLA_STATS => {
+                Self::Stats(super::Stats::parse(payload).with_context(
+                    || format!("Invalid IFLA_STATS value {payload:?}"),
+                )?)
+            }
             IFLA_STATS64 => {
-                let payload = expand_buffer_if_small(
-                    payload,
-                    size_of::<Stats64Buffer>(),
-                    "IFLA_STATS64",
-                );
-                Self::Stats64(
-                    super::Stats64::parse(payload.as_slice()).with_context(
-                        || format!("Invalid IFLA_STATS64 value {payload:?}"),
-                    )?,
-                )
+                Self::Stats64(super::Stats64::parse(payload).with_context(
+                    || format!("Invalid IFLA_STATS64 value {payload:?}"),
+                )?)
             }
             #[cfg(feature = "link-af-spec")]
             IFLA_AF_SPEC => match interface_family {

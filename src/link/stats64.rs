@@ -109,8 +109,17 @@ impl Stats64 {
         // than `Stats64Buffer`. Zero fill the missing trailing fields like
         // iproute2 does in `get_rtnl_link_stats_rta()`, instead of failing
         // the whole message decoding.
+        let expected = size_of::<Stats64Buffer>();
+        if payload.len() > expected {
+            log::debug!(
+                "Specified IFLA_STATS64 NLA attribute holds more(most likely \
+                 new kernel) data which is unknown to netlink-packet-route \
+                 crate, expecting {expected}, got {}",
+                payload.len()
+            );
+        }
         let mut buffer = Stats64Buffer::new_zeroed();
-        let len = payload.len().min(size_of::<Stats64Buffer>());
+        let len = payload.len().min(expected);
         buffer.as_mut_bytes()[..len].copy_from_slice(&payload[..len]);
         Ok(Self {
             rx_packets: buffer.rx_packets,

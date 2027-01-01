@@ -105,8 +105,17 @@ impl Stats {
         // shorter than `StatsBuffer`. Zero fill the missing trailing fields
         // like iproute2 does in `get_rtnl_link_stats_rta()`, instead of
         // failing the whole message decoding.
+        let expected = size_of::<StatsBuffer>();
+        if payload.len() > expected {
+            log::debug!(
+                "Specified IFLA_STATS NLA attribute holds more(most likely \
+                 new kernel) data which is unknown to netlink-packet-route \
+                 crate, expecting {expected}, got {}",
+                payload.len()
+            );
+        }
         let mut buffer = StatsBuffer::new_zeroed();
-        let len = payload.len().min(size_of::<StatsBuffer>());
+        let len = payload.len().min(expected);
         buffer.as_mut_bytes()[..len].copy_from_slice(&payload[..len]);
         Ok(Self {
             rx_packets: buffer.rx_packets,

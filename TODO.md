@@ -44,7 +44,7 @@ are intentionally left open.
       zero-length payload the kernel uses to clear an alias.
 - [x] XDP `IFLA_XDP_DRV_PROG_ID`, `IFLA_XDP_SKB_PROG_ID`, and
       `IFLA_XDP_HW_PROG_ID` parse errors all report the wrong attribute name.
-- [ ] `IFLA_STATS` and `IFLA_STATS64` parsing redundantly expands and copies
+- [x] `IFLA_STATS` and `IFLA_STATS64` parsing redundantly expands and copies
       the payload before parsing it.
 - [ ] `VfInfoGuid::parse` accepts malformed payload lengths 13..15 as the
       12-byte layout and silently ignores trailing bytes.
