@@ -956,9 +956,19 @@ impl Nla for InfoBond {
                 Ok(())
             }
             Self::ArpIpTarget(addrs) => {
+                if addrs.len() > usize::from(u16::MAX) + 1 {
+                    return Err(EncodeError::too_large(
+                        "too many bond ARP IP targets",
+                    ));
+                }
                 (BondIpAddrNlaList::from(addrs).as_slice()).emit_nested(out)
             }
             Self::NsIp6Target(addrs) => {
+                if addrs.len() > usize::from(u16::MAX) + 1 {
+                    return Err(EncodeError::too_large(
+                        "too many bond NS IPv6 targets",
+                    ));
+                }
                 (BondIpAddrNlaList::from(addrs).as_slice()).emit_nested(out)
             }
             Self::AdInfo(infos) => (infos.as_slice()).emit_nested(out),
@@ -1049,8 +1059,17 @@ impl<'a> Parseable<NlaBuffer<'a>> for InfoBond {
                     .nlas()
                     .context("invalid IFLA_BOND_ARP_IP_TARGET value")?
                 {
-                    if let Ok(IpAddr::V4(addr)) = parse_ip(nla.value()) {
-                        addrs.push(addr);
+                    match parse_ip(nla.value()).with_context(|| {
+                        format!(
+                            "invalid IFLA_BOND_ARP_IP_TARGET child {:?}",
+                            nla.value()
+                        )
+                    })? {
+                        IpAddr::V4(addr) => addrs.push(addr),
+                        IpAddr::V6(_) => {
+                            return Err("invalid IFLA_BOND_ARP_IP_TARGET                                         value: expected IPv4 address"
+                                .into());
+                        }
                     }
                 }
                 Self::ArpIpTarget(addrs)
@@ -1164,8 +1183,18 @@ impl<'a> Parseable<NlaBuffer<'a>> for InfoBond {
                     .nlas()
                     .context("invalid IFLA_BOND_NS_IP6_TARGET value")?
                 {
-                    if let Ok(IpAddr::V6(addr)) = parse_ip(nla.value()) {
-                        addrs.push(addr);
+                    match parse_ip(nla.value()).with_context(|| {
+                        format!(
+                            "invalid IFLA_BOND_NS_IP6_TARGET child {:?}",
+                            nla.value()
+                        )
+                    })? {
+                        IpAddr::V6(addr) => addrs.push(addr),
+                        IpAddr::V4(_) => {
+                            return Err("invalid IFLA_BOND_NS_IP6_TARGET \
+                                        value: expected IPv6 address"
+                                .into());
+                        }
                     }
                 }
                 Self::NsIp6Target(addrs)

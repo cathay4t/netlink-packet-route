@@ -546,3 +546,38 @@ fn test_bond_ns_ip6_target_is_nested() {
         expected
     );
 }
+
+#[test]
+fn test_bond_targets_reject_malformed_children() {
+    use netlink_packet_core::{EncodeErrorKind, Nla, NlaBuffer};
+
+    fn nla(kind: u16, payload: &[u8]) -> Vec<u8> {
+        let mut raw = Vec::new();
+        raw.extend_from_slice(&((4 + payload.len()) as u16).to_ne_bytes());
+        raw.extend_from_slice(&kind.to_ne_bytes());
+        raw.extend_from_slice(payload);
+        while raw.len() % 4 != 0 {
+            raw.push(0);
+        }
+        raw
+    }
+
+    // ARP_IP_TARGET carrying an IPv6 address.
+    let raw = nla(8, &nla(0, &[0u8; 16]));
+    assert!(InfoBond::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+
+    // NS_IP6_TARGET carrying an IPv4 address.
+    let raw = nla(31, &nla(0, &[0u8; 4]));
+    assert!(InfoBond::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+
+    // ARP_IP_TARGET child with truncated address.
+    let raw = nla(8, &nla(0, &[0u8; 3]));
+    assert!(InfoBond::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+
+    // Too many targets for u16 NLA kinds.
+    let targets = vec![std::net::Ipv4Addr::UNSPECIFIED; 65537];
+    let err = InfoBond::ArpIpTarget(targets)
+        .emit(&mut Vec::new())
+        .unwrap_err();
+    assert_eq!(err.kind(), EncodeErrorKind::TooLarge);
+}

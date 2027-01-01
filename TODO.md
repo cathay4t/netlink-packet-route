@@ -55,7 +55,7 @@ are intentionally left open.
 - [x] `VecLinkInfo::parse` requires `IFLA_INFO_KIND` before
       `IFLA_INFO_DATA`/`XSTATS` and slave kind before slave data, unlike the
       kernel and its own emitter.
-- [ ] `InfoBond` silently ignores malformed or wrong-family
+- [x] `InfoBond` silently ignores malformed or wrong-family
       `ARP_IP_TARGET`/`NS_IP6_TARGET` children, and child index conversion can
       wrap for very long lists.
 - [ ] `InfoBond` loses unknown target children and original slot indices on
