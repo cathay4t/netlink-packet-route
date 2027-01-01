@@ -117,3 +117,44 @@ fn test_crate_veth() {
 
     assert_eq!(buf, raw);
 }
+
+#[test]
+fn veth_peer_nesting_depth_is_limited() {
+    fn wrap(inner: &[u8]) -> Vec<u8> {
+        let mut kind = vec![0x09, 0x00, 0x01, 0x00];
+        kind.extend_from_slice(b"veth\0");
+        kind.extend_from_slice(&[0; 3]);
+        let peer_len = (4 + inner.len()) as u16;
+        let mut peer = Vec::new();
+        peer.extend_from_slice(&peer_len.to_ne_bytes());
+        peer.extend_from_slice(&1u16.to_ne_bytes());
+        peer.extend_from_slice(inner);
+        while peer.len() % 4 != 0 {
+            peer.push(0);
+        }
+        let mut data = Vec::new();
+        data.extend_from_slice(&((4 + peer.len()) as u16).to_ne_bytes());
+        data.extend_from_slice(&2u16.to_ne_bytes());
+        data.extend_from_slice(&peer);
+        while data.len() % 4 != 0 {
+            data.push(0);
+        }
+        let mut link_info = Vec::new();
+        link_info.extend_from_slice(&kind);
+        link_info.extend_from_slice(&data);
+        let mut out = vec![0u8; 16];
+        out.extend_from_slice(&((4 + link_info.len()) as u16).to_ne_bytes());
+        out.extend_from_slice(&18u16.to_ne_bytes());
+        out.extend_from_slice(&link_info);
+        while out.len() % 4 != 0 {
+            out.push(0);
+        }
+        out
+    }
+
+    let mut raw = vec![0u8; 16];
+    for _ in 0..17 {
+        raw = wrap(&raw);
+    }
+    assert!(LinkMessage::parse(&raw).is_err());
+}

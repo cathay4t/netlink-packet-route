@@ -74,7 +74,7 @@ are intentionally left open.
       and struct shape.
 - [ ] CAN lacks typed const/XL attributes and typed CAN device xstats. Needs
       maintainer feedback on naming and representation.
-- [ ] Nested peer `LinkMessage` parsing for veth/vxcan/netkit has no recursion
+- [x] Nested peer `LinkMessage` parsing for veth/vxcan/netkit has no recursion
       depth limit and can overflow the stack on malformed input.
 - [ ] Many enums with `Other` variants have `Display`/`FromStr` round-trip
       mismatches and inconsistent numeric fallback behavior across modules.
