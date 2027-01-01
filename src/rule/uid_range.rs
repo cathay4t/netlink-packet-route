@@ -25,7 +25,7 @@ impl RuleUidRange {
             })
         } else {
             Err(DecodeError::from(format!(
-                "Invalid rule port range data, expecting {RULE_UID_RANGE_LEN} \
+                "Invalid rule uid range data, expecting {RULE_UID_RANGE_LEN} \
                  u8 array, but got {buf:?}"
             )))
         }
