@@ -13,7 +13,7 @@ are intentionally left open.
 - [x] Linux-only address, neighbour, route, and tc tests use Linux-only
       `AddressFamily` variants without target gates and fail to compile on
       FreeBSD/Android test builds.
-- [ ] `NFEA_DONT_REFRESH` accepts a non-empty payload during parsing even
+- [x] `NFEA_DONT_REFRESH` accepts a non-empty payload during parsing even
       though the kernel defines it as `NLA_FLAG`.
 - [ ] `NeighbourState::from_str` cannot parse the `other(0x...)` form that its
       `Display` implementation emits for unknown bits.

@@ -103,3 +103,12 @@ fn test_neighbour_fdb_activity_notify_preserves_unknown_bits() {
     parsed.emit(&mut emitted).unwrap();
     assert_eq!(emitted, raw);
 }
+
+#[test]
+fn test_neighbour_fdb_dont_refresh_rejects_payload() {
+    let raw = [0x05, 0x00, 0x02, 0x00, 0x01, 0x00, 0x00, 0x00];
+    assert!(
+        NeighbourFdbExtAttribute::parse(&NlaBuffer::new(&raw).unwrap())
+            .is_err()
+    );
+}

@@ -284,7 +284,16 @@ impl<'a> Parseable<NlaBuffer<'a>> for NeighbourFdbExtAttribute {
                     })?,
                 ),
             ),
-            NFEA_DONT_REFRESH => Self::DontRefresh,
+            NFEA_DONT_REFRESH => {
+                if !payload.is_empty() {
+                    return Err(format!(
+                        "invalid NFEA_DONT_REFRESH value {payload:?}: \
+                         expected empty payload"
+                    )
+                    .into());
+                }
+                Self::DontRefresh
+            }
             _ => Self::Other(DefaultNla::parse(buf)?),
         })
     }
