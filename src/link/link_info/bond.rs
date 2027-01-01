@@ -7,7 +7,7 @@ use std::{
 use netlink_packet_core::{
     append_bytes, append_u16, append_u32, parse_ip, parse_mac, parse_u16,
     parse_u32, parse_u8, DecodeError, DefaultNla, EmitWriter, Emitable,
-    EncodeError, ErrorContext, Nla, NlaBuffer, Parseable,
+    EncodeError, ErrorContext, Nla, NlaBuffer, Parseable, NLA_F_NESTED,
 };
 
 const IFLA_BOND_AD_INFO_AGGREGATOR: u16 = 1;
@@ -1001,7 +1001,7 @@ impl Nla for InfoBond {
             Self::PeerNotifDelay(_) => IFLA_BOND_PEER_NOTIF_DELAY,
             Self::AdLacpActive(_) => IFLA_BOND_AD_LACP_ACTIVE,
             Self::MissedMax(_) => IFLA_BOND_MISSED_MAX,
-            Self::NsIp6Target(_) => IFLA_BOND_NS_IP6_TARGET,
+            Self::NsIp6Target(_) => IFLA_BOND_NS_IP6_TARGET | NLA_F_NESTED,
             Self::CoupledControl(_) => IFLA_BOND_COUPLED_CONTROL,
             Self::BroadcastNeigh(_) => IFLA_BOND_BROADCAST_NEIGH,
             Self::LacpStrict(_) => IFLA_BOND_LACP_STRICT,

@@ -527,3 +527,22 @@ fn test_bond_lacp_strict() {
 
     assert_eq!(buf, raw);
 }
+
+#[test]
+fn test_bond_ns_ip6_target_is_nested() {
+    use std::net::Ipv6Addr;
+
+    use netlink_packet_core::{Nla, NlaBuffer, NLA_F_NESTED};
+
+    let addr = "2001:db8::1".parse::<Ipv6Addr>().unwrap();
+    let expected = InfoBond::NsIp6Target(vec![addr]);
+    assert_eq!(expected.kind(), 31 | NLA_F_NESTED);
+
+    let mut raw = Vec::new();
+    expected.emit(&mut raw).unwrap();
+    assert_eq!(u16::from_ne_bytes([raw[2], raw[3]]), 31 | NLA_F_NESTED);
+    assert_eq!(
+        InfoBond::parse(&NlaBuffer::new(&raw).unwrap()).unwrap(),
+        expected
+    );
+}
