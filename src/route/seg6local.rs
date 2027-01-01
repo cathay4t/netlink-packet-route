@@ -184,6 +184,16 @@ impl Default for Seg6LocalSrh {
 
 impl Nla for Seg6LocalSrh {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        if self.routing_type != Ipv6RoutingType::SegmentRouting {
+            return Err(EncodeError::new(
+                EncodeErrorKind::InvalidValue,
+                format!(
+                    "SEG6_LOCAL_SRH requires routing type SegmentRouting (4), \
+                     got {:?}",
+                    self.routing_type
+                ),
+            ));
+        }
         let count = srh_segment_count(&self.segments, 0)?;
         let first_segment = count - 1;
         if self.segments_left > first_segment {
@@ -220,6 +230,12 @@ impl<'a> Parseable<NlaBuffer<'a>> for Seg6LocalSrh {
         if payload.len() < SEG6_LOCAL_SRH_FIXED_LEN {
             return Err(DecodeError::from(format!(
                 "Invalid SEG6_LOCAL_SRH value {payload:?}"
+            )));
+        }
+        if payload[2] != u8::from(Ipv6RoutingType::SegmentRouting) {
+            return Err(DecodeError::from(format!(
+                "Invalid SEG6_LOCAL_SRH routing type {}",
+                payload[2]
             )));
         }
         let hdr_len = payload[1] as usize;

@@ -823,3 +823,25 @@ fn test_seg6local_action_unspec_round_trip() {
         RouteSeg6LocalTunnel::Action(Seg6LocalAction::Unspec)
     );
 }
+
+#[test]
+fn test_seg6local_srh_rejects_non_segment_routing_type() {
+    let mut srh = Seg6LocalSrh::default();
+    srh.segments = vec![Ipv6Addr::LOCALHOST];
+    srh.routing_type = Ipv6RoutingType::Type0;
+    let mut raw = Vec::new();
+    let err = srh.emit(&mut raw).unwrap_err();
+    assert_eq!(err.kind(), EncodeErrorKind::InvalidValue);
+    assert!(raw.is_empty());
+
+    srh.routing_type = Ipv6RoutingType::SegmentRouting;
+    srh.emit(&mut raw).unwrap();
+    raw[6] = 0; // routing type 0
+    assert!(Seg6LocalSrh::parse(&NlaBuffer::new(&raw).unwrap()).is_err());
+    let parsed =
+        RouteSeg6LocalTunnel::parse(&NlaBuffer::new(&raw).unwrap()).unwrap();
+    assert!(matches!(parsed, RouteSeg6LocalTunnel::Other(_)));
+    let mut emitted = Vec::new();
+    parsed.emit(&mut emitted).unwrap();
+    assert_eq!(emitted, raw);
+}
