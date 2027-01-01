@@ -178,7 +178,7 @@ fn corrected_api_names_and_types_are_public() {
     let tunnel_key =
         TcTunnelKey::new(TcActionGeneric::default(), TcTunnelKeyAction::Set);
     let _ = TcActionTunnelKeyOption::Params(tunnel_key);
-    let _ = LinkExtMask::Vf;
+    let _ = LinkExtMask::Vf | LinkExtMask::NameOnly;
     let _: RouteLwEncapType = RouteLwEncapType::Ip;
     let _ = RouteErSpanOpt::Ver(ErSpanVersion::V1);
     let _ = RouteErSpanOpt::Dir(ErSpanDir::Other(3));

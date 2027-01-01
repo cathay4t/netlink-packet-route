@@ -30,7 +30,7 @@ fn test_parse_alt_ifname_request() {
             LinkAttribute::ExtMask(
                 LinkExtMask::Vf
                     | LinkExtMask::SkipStats
-                    | LinkExtMask::from_bits_retain(0x100),
+                    | LinkExtMask::NameOnly,
             ),
             LinkAttribute::AltIfName("codex/alt0".to_string()),
         ],

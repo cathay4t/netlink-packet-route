@@ -8,6 +8,7 @@ const RTEXT_FILTER_MRP: u32 = 1 << 4;
 const RTEXT_FILTER_CFM_CONFIG: u32 = 1 << 5;
 const RTEXT_FILTER_CFM_STATUS: u32 = 1 << 6;
 const RTEXT_FILTER_MST: u32 = 1 << 7;
+const RTEXT_FILTER_NAME_ONLY: u32 = 1 << 8;
 
 bitflags! {
     /// Extended information requested with `IFLA_EXT_MASK`.
@@ -22,6 +23,7 @@ bitflags! {
         const CfmConfig = RTEXT_FILTER_CFM_CONFIG;
         const CfmStatus = RTEXT_FILTER_CFM_STATUS;
         const Mst = RTEXT_FILTER_MST;
+        const NameOnly = RTEXT_FILTER_NAME_ONLY;
         const _ = !0;
     }
 }

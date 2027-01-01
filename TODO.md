@@ -34,7 +34,7 @@ are intentionally left open.
       produced by `Display`.
 - [x] `VlanProtocol::from_str` cannot parse the numeric `Other` form produced
       by `Display`.
-- [ ] `LinkExtMask` is missing the `RTEXT_FILTER_NAME_ONLY` flag.
+- [x] `LinkExtMask` is missing the `RTEXT_FILTER_NAME_ONLY` flag.
 - [ ] Bridge CFM/MRP parsers silently truncate MAC/MAID fields longer than
       their exact kernel lengths instead of rejecting them.
 - [ ] Bridge CFM/MRP inner parsers drop unknown child attributes and accept
