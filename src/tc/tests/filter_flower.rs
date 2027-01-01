@@ -1368,3 +1368,31 @@ fn test_flower_mpls_rejects_out_of_range_values() {
         );
     }
 }
+
+#[test]
+fn test_flower_ct_labels_accept_short_payload() {
+    let payload = vec![0x12, 0x34, 0x56, 0x78];
+    for (kind, mask) in [(97u16, false), (98, true)] {
+        let mut raw = Vec::new();
+        DefaultNla::new(kind, payload.clone())
+            .emit(&mut raw)
+            .unwrap();
+        let parsed =
+            TcFilterFlowerOption::parse(&NlaBuffer::new(&raw).unwrap())
+                .unwrap();
+        let mut expected = [0u8; 16];
+        expected[..4].copy_from_slice(&payload);
+        let expected = if mask {
+            TcFilterFlowerOption::CtLabelsMask(expected)
+        } else {
+            TcFilterFlowerOption::CtLabels(expected)
+        };
+        assert_eq!(parsed, expected);
+    }
+
+    let mut raw = Vec::new();
+    DefaultNla::new(97, vec![0u8; 17]).emit(&mut raw).unwrap();
+    assert!(
+        TcFilterFlowerOption::parse(&NlaBuffer::new(&raw).unwrap()).is_err()
+    );
+}

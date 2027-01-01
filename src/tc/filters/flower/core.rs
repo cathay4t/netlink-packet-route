@@ -197,13 +197,15 @@ bitflags! {
 }
 
 fn parse_bytes_16(payload: &[u8]) -> Result<[u8; 16], DecodeError> {
-    if payload.len() != 16 {
-        return Err(format!("invalid payload size: {payload:?}").into());
+    if payload.len() > 16 {
+        return Err(format!(
+            "invalid payload size {}: expected at most 16 bytes",
+            payload.len()
+        )
+        .into());
     }
     let mut data = [0x00; 16];
-    for (i, byte) in payload.iter().enumerate() {
-        data[i] = *byte;
-    }
+    data[..payload.len()].copy_from_slice(payload);
     Ok(data)
 }
 
