@@ -42,7 +42,7 @@ are intentionally left open.
       change needed to preserve unknown children.
 - [x] `LinkAttribute::IfAlias` emits a one-byte NUL for `""` instead of the
       zero-length payload the kernel uses to clear an alias.
-- [ ] XDP `IFLA_XDP_DRV_PROG_ID`, `IFLA_XDP_SKB_PROG_ID`, and
+- [x] XDP `IFLA_XDP_DRV_PROG_ID`, `IFLA_XDP_SKB_PROG_ID`, and
       `IFLA_XDP_HW_PROG_ID` parse errors all report the wrong attribute name.
 - [ ] `IFLA_STATS` and `IFLA_STATS64` parsing redundantly expands and copies
       the payload before parsing it.

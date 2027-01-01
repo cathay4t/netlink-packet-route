@@ -201,3 +201,18 @@ fn xdp_attached_conversions_are_infallible() {
         assert_eq!(u8::from(&attached), raw);
     }
 }
+
+#[test]
+fn xdp_prog_id_errors_name_the_attribute() {
+    for (kind, name) in [
+        (5u8, "IFLA_XDP_DRV_PROG_ID"),
+        (6, "IFLA_XDP_SKB_PROG_ID"),
+        (7, "IFLA_XDP_HW_PROG_ID"),
+    ] {
+        let raw = [0x05, 0x00, kind, 0x00, 0x01, 0x00, 0x00, 0x00];
+        let err = LinkXdp::parse(&NlaBuffer::new(&raw).unwrap())
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains(name), "unexpected error: {err}");
+    }
+}

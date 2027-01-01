@@ -109,13 +109,16 @@ impl<'a> Parseable<NlaBuffer<'a>> for LinkXdp {
                 parse_u32(payload).context("invalid IFLA_XDP_PROG_ID value")?,
             ),
             IFLA_XDP_DRV_PROG_ID => Self::DrvProgId(
-                parse_u32(payload).context("invalid IFLA_XDP_PROG_ID value")?,
+                parse_u32(payload)
+                    .context("invalid IFLA_XDP_DRV_PROG_ID value")?,
             ),
             IFLA_XDP_SKB_PROG_ID => Self::SkbProgId(
-                parse_u32(payload).context("invalid IFLA_XDP_PROG_ID value")?,
+                parse_u32(payload)
+                    .context("invalid IFLA_XDP_SKB_PROG_ID value")?,
             ),
             IFLA_XDP_HW_PROG_ID => Self::HwProgId(
-                parse_u32(payload).context("invalid IFLA_XDP_PROG_ID value")?,
+                parse_u32(payload)
+                    .context("invalid IFLA_XDP_HW_PROG_ID value")?,
             ),
             IFLA_XDP_EXPECTED_FD => Self::ExpectedFd(
                 parse_i32(payload)
