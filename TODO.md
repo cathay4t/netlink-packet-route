@@ -10,7 +10,7 @@ are intentionally left open.
 - [x] Android omits `AddressFamily::Ib` and `AddressFamily::Mpls`, and MPLS
       route decoding is disabled on Android even though the kernel ABI values
       are valid there.
-- [ ] Linux-only address, neighbour, route, and tc tests use Linux-only
+- [x] Linux-only address, neighbour, route, and tc tests use Linux-only
       `AddressFamily` variants without target gates and fail to compile on
       FreeBSD/Android test builds.
 - [ ] `NFEA_DONT_REFRESH` accepts a non-empty payload during parsing even

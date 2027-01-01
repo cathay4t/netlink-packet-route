@@ -4,16 +4,26 @@ use std::{
     str::FromStr,
 };
 
-use netlink_packet_core::{
-    Emitable, EncodeErrorKind, Parseable, ParseableParametrized,
-};
+#[cfg(any(
+    target_os = "linux",
+    target_os = "fuchsia",
+    target_os = "android"
+))]
+use netlink_packet_core::ParseableParametrized;
+use netlink_packet_core::{Emitable, EncodeErrorKind, Parseable};
 
+#[cfg(any(
+    target_os = "linux",
+    target_os = "fuchsia",
+    target_os = "android"
+))]
+use crate::route::RouteAddress;
 use crate::{
     route::{
-        flags::RouteFlags, MplsLabel, RouteAddress, RouteAttribute,
-        RouteCacheInfo, RouteHeader, RouteLwEncapType, RouteLwTunnelEncap,
-        RouteMessage, RouteMplsIpTunnel, RouteMplsTtlPropagation,
-        RoutePreference, RouteProtocol, RouteScope, RouteType,
+        flags::RouteFlags, MplsLabel, RouteAttribute, RouteCacheInfo,
+        RouteHeader, RouteLwEncapType, RouteLwTunnelEncap, RouteMessage,
+        RouteMplsIpTunnel, RouteMplsTtlPropagation, RoutePreference,
+        RouteProtocol, RouteScope, RouteType,
     },
     AddressFamily,
 };
@@ -195,6 +205,7 @@ fn test_ipv6_to_mpls_route() {
 //      ip -f mpls route add 300 via inet6 2001:db8:1::2 dev dummy1
 // wireshark capture(netlink message header removed) of nlmon against command:
 //      ip -f mpls route show dev dummy1
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_mpls_route_to_ipv6() {
     let raw = vec![
@@ -249,6 +260,7 @@ fn test_mpls_route_to_ipv6() {
 //      ip -f mpls route add 100 as 200 via inet6 2001:db8:1::2 dev dummy1
 // wireshark capture(netlink message header removed) of nlmon against command:
 //      ip -f mpls route show dev dummy1
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_mpls_route_relable_new_dst() {
     let raw = vec![
@@ -310,6 +322,7 @@ fn test_mpls_route_relable_new_dst() {
 //          via inet6 2001:db8:1::2 dev dummy1
 // wireshark capture(netlink message header removed) of nlmon against command:
 //      ip -6 route show dev dummy1
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_mpls_ttl_propagate() {
     let raw = vec![
@@ -363,6 +376,7 @@ fn test_mpls_ttl_propagate() {
     assert_eq!(buf, raw);
 }
 
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_reject_malformed_route_mpls_label_stack() {
     use netlink_packet_core::NlaBuffer;

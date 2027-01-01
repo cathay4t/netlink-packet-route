@@ -6,7 +6,13 @@ mod display;
 mod ipv4;
 #[cfg(test)]
 mod ipv6;
-#[cfg(test)]
+#[cfg(all(
+    test,
+    any(target_os = "linux", target_os = "fuchsia", target_os = "android")
+))]
 mod mctp;
-#[cfg(test)]
+#[cfg(all(
+    test,
+    any(target_os = "linux", target_os = "fuchsia", target_os = "android")
+))]
 mod phonet;

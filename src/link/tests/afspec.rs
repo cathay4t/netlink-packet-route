@@ -1,11 +1,23 @@
 // SPDX-License-Identifier: MIT
-use netlink_packet_core::{Emitable, Parseable, NLA_F_NESTED};
+#[cfg(any(
+    target_os = "linux",
+    target_os = "fuchsia",
+    target_os = "android"
+))]
+use netlink_packet_core::NLA_F_NESTED;
+use netlink_packet_core::{Emitable, Parseable};
 
+#[cfg(any(
+    target_os = "linux",
+    target_os = "fuchsia",
+    target_os = "android"
+))]
+use crate::link::{AfSpecMctp, AfSpecUnspec, MctpPhysBinding};
 use crate::{
     link::{
-        link_flag::LinkFlags, AfSpecMctp, AfSpecUnspec, LinkAttribute,
-        LinkHeader, LinkLayerType, LinkMessage, LinkMode, LinkXdp, Map,
-        MctpPhysBinding, State, Stats, Stats64, XdpAttached,
+        link_flag::LinkFlags, LinkAttribute, LinkHeader, LinkLayerType,
+        LinkMessage, LinkMode, LinkXdp, Map, State, Stats, Stats64,
+        XdpAttached,
     },
     AddressFamily,
 };
@@ -192,6 +204,7 @@ fn test_empty_af_spec() {
     assert_eq!(buf, raw);
 }
 
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_af_spec_mctp_net() {
     #[rustfmt::skip]
@@ -240,6 +253,7 @@ fn test_af_spec_mctp_net() {
     assert_eq!(buf, normalized);
 }
 
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_af_spec_mctp_binding() {
     #[rustfmt::skip]
@@ -291,6 +305,7 @@ fn test_af_spec_mctp_binding() {
 // Synthetic `RTM_SETLINK` request setting the MCTP network of `lo` to 2, as
 // iproute2 cannot set it. Linux 7.3.8-arch1-1 applies it, but rejects it with
 // `EINVAL` if `AF_MCTP` lacks `NLA_F_NESTED`.
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_af_spec_mctp_net_request() {
     #[rustfmt::skip]

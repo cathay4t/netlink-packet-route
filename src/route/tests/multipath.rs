@@ -348,7 +348,7 @@ fn test_route_multipath_encap_type_after_encap() {
 // on Linux 7.3.8, after:
 //   ip -f mpls route add 100 nexthop as 200 via inet6 2001:db8:1::2 dev mp0 \
 //       nexthop as 201/202 via inet 192.0.2.1 dev mp1
-#[cfg(any(target_os = "linux", target_os = "fuchsia"))]
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[cfg(target_endian = "little")]
 #[test]
 fn test_route_multipath_mpls_next_hops() {

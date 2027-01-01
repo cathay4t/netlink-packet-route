@@ -3,6 +3,7 @@ use netlink_packet_core::Emitable;
 
 use crate::{tc::TcActionMessageHeader, AddressFamily};
 
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn tc_action_message_header_parse_back_all_known_families() {
     for family in [

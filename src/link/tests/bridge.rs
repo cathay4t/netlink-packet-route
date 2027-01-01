@@ -806,6 +806,7 @@ fn test_parse_link_bridge_stp_mode() {
     assert_eq!(buf, raw);
 }
 
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_parse_link_bridge_port_neigh_forward_grat() {
     // nlmon capture (netlink message header removed) of the iproute2 request
@@ -2010,6 +2011,7 @@ fn test_bridge_mst_preserves_unknown_children() {
 //      bridge vlan global set dev brmst0 vid 10 msti 1
 //      bridge mst set dev vmst0 msti 1 state forwarding
 #[cfg(not(target_endian = "big"))]
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_parsing_bridge_mst_request() {
     let raw = vec![
@@ -2536,6 +2538,7 @@ fn test_parsing_bridge_mrp() {
 // "NLA_F_NESTED is missing" if `IFLA_BRIDGE_MRP` or
 // `IFLA_BRIDGE_MRP_INSTANCE` lacks `NLA_F_NESTED`.
 #[cfg(not(target_endian = "big"))]
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_parsing_bridge_mrp_request() {
     let raw = vec![

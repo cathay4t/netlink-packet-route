@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+#![cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 use netlink_packet_core::{Emitable, Parseable, NLA_F_NESTED};
 
 use crate::link::{
@@ -6,6 +7,7 @@ use crate::link::{
     Inet6DevConf, Inet6IfaceFlags, InetDevConf,
 };
 
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_link_loopback() {
     // This is nlmon capture for `ip link show lo` on Linux kernel 6.5.8

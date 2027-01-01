@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+#![cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 use std::net::Ipv6Addr;
 
 use netlink_packet_core::{Emitable, Parseable, NLA_F_NESTED};

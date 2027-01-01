@@ -1,20 +1,39 @@
 // SPDX-License-Identifier: MIT
+#[cfg(any(
+    target_os = "linux",
+    target_os = "fuchsia",
+    target_os = "android"
+))]
 use std::net::Ipv6Addr;
 
-use netlink_packet_core::{Emitable, Parseable, NLA_F_NESTED};
+#[cfg(any(
+    target_os = "linux",
+    target_os = "fuchsia",
+    target_os = "android"
+))]
+use netlink_packet_core::NLA_F_NESTED;
+use netlink_packet_core::{Emitable, Parseable};
 
+#[cfg(any(
+    target_os = "linux",
+    target_os = "fuchsia",
+    target_os = "android"
+))]
+use crate::link::{
+    AfSpecInet, AfSpecInet6, AfSpecMctp, AfSpecUnspec, In6AddrGenMode,
+    Inet6CacheInfo, Inet6DevConf, Inet6IfaceFlags, InetDevConf, LinkMode,
+    LinkXdp, Map, MctpPhysBinding, State, XdpAttached,
+};
 use crate::{
     link::{
-        link_flag::LinkFlags, AfSpecInet, AfSpecInet6, AfSpecMctp,
-        AfSpecUnspec, In6AddrGenMode, Inet6CacheInfo, Inet6DevConf,
-        Inet6IfaceFlags, InetDevConf, InfoData, InfoKind, InfoWwan,
-        LinkAttribute, LinkHeader, LinkInfo, LinkLayerType, LinkMessage,
-        LinkMode, LinkXdp, Map, MctpPhysBinding, State, XdpAttached,
+        link_flag::LinkFlags, InfoData, InfoKind, InfoWwan, LinkAttribute,
+        LinkHeader, LinkInfo, LinkLayerType, LinkMessage,
     },
     AddressFamily,
 };
 
 // nlmon capture kernel reply netlink packet of ip link show wwan1
+#[cfg(any(target_os = "linux", target_os = "fuchsia", target_os = "android"))]
 #[test]
 fn test_parsing_link_wwan_show() {
     let raw = vec![
