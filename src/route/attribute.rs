@@ -47,6 +47,8 @@ const RTA_NH_ID: u16 = 30;
 const RTA_FLOWLABEL: u16 = 31;
 const RTA_DEL_REASON: u16 = 32;
 
+const IPV6_FLOWLABEL_MASK: u32 = 0x000f_ffff;
+
 pub(super) const RTNL_FAMILY_IPMR: u8 = 128;
 pub(super) const RTNL_FAMILY_IP6MR: u8 = 129;
 
@@ -159,7 +161,15 @@ impl Nla for RouteAttribute {
             }
             // RTA_FLOWLABEL is a NLA_BE32 attribute while RTA_NH_ID is a
             // host endian one.
-            Self::FlowLabel(value) => append_u32_be(out, *value),
+            Self::FlowLabel(value) => {
+                if *value & !IPV6_FLOWLABEL_MASK != 0 {
+                    return Err(EncodeError::new(
+                        EncodeErrorKind::InvalidValue,
+                        format!("IPv6 flow label {value:#x} exceeds 20 bits"),
+                    ));
+                }
+                append_u32_be(out, *value)
+            }
             Self::NhId(value) => append_u32(out, *value),
             Self::Other(attr) => append_bytes(out, attr.value()),
         }

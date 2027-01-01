@@ -195,3 +195,21 @@ fn test_route_ip_protocol_rejects_unrepresentable_value() {
     assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
     assert!(buffer.is_empty());
 }
+
+#[test]
+fn test_route_flowlabel_rejects_out_of_range_value() {
+    for value in [0x0010_0000, u32::MAX] {
+        let mut buffer = Vec::new();
+        let error = RouteAttribute::FlowLabel(value)
+            .emit(&mut buffer)
+            .unwrap_err();
+        assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
+        assert!(buffer.is_empty());
+    }
+
+    let mut buffer = Vec::new();
+    RouteAttribute::FlowLabel(0x000f_ffff)
+        .emit(&mut buffer)
+        .unwrap();
+    assert_eq!(&buffer[4..], &[0x00, 0x0f, 0xff, 0xff]);
+}

@@ -93,7 +93,7 @@ are intentionally left open.
 - [ ] `RouteLwTunnelOpt` display repeats `geneve_opts`/`vxlan_opts` before
       each entry and does not match iproute2 formatting. Needs maintainer
       feedback on output behavior.
-- [ ] `RouteAttribute::FlowLabel` accepts and emits values outside the 20-bit
+- [x] `RouteAttribute::FlowLabel` accepts and emits values outside the 20-bit
       IPv6 flow label range.
 - [ ] `RouteNextHopFlags` display omits unknown bits and uses a different flag
       order from iproute2. Needs maintainer feedback on output behavior.
